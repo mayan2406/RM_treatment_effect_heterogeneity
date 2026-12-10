@@ -16,10 +16,12 @@ b3 <-  0.5
  
 sigma_eps <- 1.5
  
-noise_var_levels <- c(0, 1/48, 1/24, 1/16)
+noise_var_levels <- c(0, 1/48, 1/24, 1/16)  ###Provisional
  
 designs   <- c("be", "cr", "sbr_q", "sbr_fine", "sbr_q_het", "be_het")
 scenarios <- c("s0", "s1", "s2", "s3")
+# PROVISIONAL: the 4 noise levels are fixed after the ML test run in week 51
+# (notation sheet). Until then these are placeholders.
  
 # ---- 1. The customers (Lab 1, Layer 1)
  
@@ -37,7 +39,13 @@ true_values <- function(scenario, noise_var = 0,
   if (method == "exact") {
     beta2 <- switch(scenario,
                     s0 = 0,
-                    s1 = lambda / (1 + 12 * noise_var),
+                    s1 = lambda / (1 + 12 * noise_var), # true_values(): call it ONCE per scenario x noise_var and reuse the value for
+# all replications of that cell. method = "numerical" simulates 1e6 customers
+# and takes a few seconds per call, so never call it once per replication.
+# The proxy noise here is NORMAL with variance noise_var:
+#   S = z1 + rnorm(n, sd = sqrt(noise_var)).
+# add_proxy() in the runner must build S exactly the same way, otherwise the
+# numerical S3 value does not match the runs.
                     s2 = 0,
                     stop("no exact formula for ", scenario, "; use method = \"numerical\""))
   } else {
